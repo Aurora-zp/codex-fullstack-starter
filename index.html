@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codex 全栈工作流</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 20% 10%, #1f2a44 0, #0b1020 48%, #05070d 100%);
+      color: #e8edf7;
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    main {
+      width: min(680px, 90vw);
+      padding: 40px;
+      border: 1px solid rgba(120, 170, 255, 0.25);
+      border-radius: 20px;
+      background: rgba(12, 18, 34, 0.78);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 5vw, 44px); letter-spacing: 0.04em; }
+    p { margin: 10px 0; color: #a9b8d4; line-height: 1.7; }
+    .tag {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: #86efac;
+      font-size: 13px;
+    }
+    ul { padding-left: 20px; color: #c8d4ea; line-height: 2; }
+    code {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #93c5fd;
+    }
+    footer { margin-top: 22px; font-size: 13px; color: #6f7f9d; }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="tag">Deployment check</span>
+    <h1>Codex 全栈工作流</h1>
+    <p>这个页面已经成功从 GitHub 仓库部署到线上。</p>
+    <ul>
+      <li>用 <code>Codex</code> 在 VS Code 里改代码</li>
+      <li>提交并推送到 <code>GitHub</code></li>
+      <li>由 <code>Vercel</code> 自动发布</li>
+    </ul>
+    <footer>Last build · <span id="build-time"></span></footer>
+  </main>
+  <script>
+    document.getElementById('build-time').textContent = new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' });
+  </script>
+</body>
+</html>
