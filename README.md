@@ -1,6 +1,6 @@
 # Codex 全栈工作流 Starter
 
-用来验证「Codex → GitHub → GitHub Pages 自动部署 → Supabase（数据库 + Edge Function）→ 硅基流动 AI」链路的最小全栈项目。
+用来验证「Codex → GitHub → GitHub Pages 自动部署 → Supabase（数据库 + Edge Function）→ Google Gemini 免费层」链路的最小全栈项目。
 
 ## 线上地址
 
@@ -8,9 +8,9 @@ https://aurora-zp.github.io/codex-fullstack-starter/
 
 ## 项目结构
 
-- `index.html`：静态前端页面（云端留言板 + AI 对话）
+- `index.html`：静态前端页面（云端留言板 + AI 对话，v2.1）
 - `supabase/migrations/20270101000000_create_notes.sql`：`notes` 表、RLS 策略与授权
-- `supabase/functions/ai/index.ts`：调用硅基流动的 Edge Function
+- `supabase/functions/ai/index.ts`：调用 Google Gemini 原生 `generateContent` 接口的 Edge Function
 - `.env.local`：本地密钥文件（已被 `.gitignore` 忽略，不要提交）
 
 ## 已验证的链路
@@ -22,20 +22,23 @@ https://aurora-zp.github.io/codex-fullstack-starter/
    - 数据表 `public.notes`：通过 REST API 读取 / 写入成功，线上页面能显示数据库记录
    - RLS 已启用：匿名角色只允许 `select` 和 `insert`
 5. Supabase Edge Function `ai` 已部署（`verify_jwt = false`，允许前端直接调用）
-   - 已配置 Secret：`SILICONFLOW_API_KEY`、`SILICONFLOW_MODEL=Qwen/Qwen2.5-7B-Instruct`、`SILICONFLOW_BASE_URL=https://api.siliconflow.com/v1`
+   - 已配置 Secret：`GEMINI_API_KEY`（Google AI Studio 默认项目生成的免费层 API Key）、`GEMINI_MODEL=gemini-3.5-flash-lite`
+   - 函数优先调用 `GEMINI_MODEL`；遇到高负载 503 / 限流 429 / 模型下线 404 等临时错误时自动回退到 `GEMINI_FALLBACK_MODEL`（默认 `gemini-3.1-flash-lite`）
+   - 端到端测试通过：POST `https://dusaumrlypcnogyquaho.supabase.co/functions/v1/ai` 返回 HTTP 200，`model` 为 `gemini-3.5-flash-lite`，回复文本正常
 
-## 当前阻塞：硅基流动余额
+## AI 层方案（已从硅基流动切换为 Gemini 免费层）
 
-- 本机网络无法访问国内站 `cloud.siliconflow.cn`（SSL 连接被关闭），因此改用国际站 `https://cloud.siliconflow.com/`，已通过 GitHub 登录并创建 API Key。
-- 该国际站账户余额为 0（首次调用后变为微负），再次调用返回 HTTP 402：`Sorry, your account balance is insufficient`。
-- 解决方式任选其一：
-  1. 在 https://cloud.siliconflow.com/me/expensebill 充值（少量即可，小模型单价很低），然后刷新线上页面的「AI 对话」；
-  2. 改用其它免费 AI API（如 OpenRouter 免费模型 / Gemini 免费层），需要把 `supabase/functions/ai/index.ts` 的上游地址、密钥和模型名换掉。
+- 硅基流动：国内站本机不可访问；国际站账户余额为 0，调用返回 HTTP 402，未充值，已弃用（旧 Secret 保留但函数不再读取）。
+- OpenRouter：本机网络禁止注册（Sign-ups from this network aren't allowed），未采用。
+- Google Gemini：通过 Google AI Studio 免费层创建默认 API Key，原生 REST 接口：
+  `POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`（请求头 `x-goog-api-key`）。
+- 可用模型说明：`gemini-2.5-flash` / `gemini-2.5-flash-lite` 对新用户已下线；当前使用 `gemini-3.5-flash-lite`（默认）与 `gemini-3.1-flash-lite`（回退）。
+- 免费层注意：有速率与配额限制；Google 说明免费层的提示和回答可能被审核并用于改进其模型，因此不要向 AI 对话输入密码、密钥、个人隐私等敏感信息。
 
-## 手动更新 Secret 的命令
+## 手动更新 Secret 与部署的命令
 
 ```bash
-supabase secrets set SILICONFLOW_API_KEY=你的Key SILICONFLOW_MODEL=Qwen/Qwen2.5-7B-Instruct SILICONFLOW_BASE_URL=https://api.siliconflow.com/v1 --project-ref dusaumrlypcnogyquaho --yes
+supabase secrets set GEMINI_API_KEY=你的Key GEMINI_MODEL=gemini-3.5-flash-lite --project-ref dusaumrlypcnogyquaho --yes
 supabase functions deploy ai --remote=dusaumrlypcnogyquaho --no-verify-jwt --use-api --yes
 ```
 
@@ -45,5 +48,5 @@ supabase functions deploy ai --remote=dusaumrlypcnogyquaho --no-verify-jwt --use
 - [x] GitHub 仓库
 - [x] GitHub Pages 自动部署（Vercel 账号被风控，改用 GitHub Pages + Supabase）
 - [x] Supabase（数据库 + Edge Function，前端已连通）
-- [ ] 硅基流动 API（密钥已配置，账户余额不足，等待充值或换免费 API）
+- [x] AI 对话（Google Gemini 免费层，端到端 HTTP 200）
 - [ ] 手机端远程控制

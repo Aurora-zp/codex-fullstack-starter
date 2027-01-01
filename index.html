@@ -107,11 +107,11 @@
 <body>
   <main>
     <section class="card">
-      <span class="tag">Supabase · GitHub Pages · v2.0</span>
+      <span class="tag">Supabase · GitHub Pages · v2.1</span>
       <h1>Codex 全栈工作流</h1>
-      <p>这是一个可以实际交互的最小全栈示例：页面在 GitHub Pages，数据保存在 Supabase，AI 回复由 Supabase Edge Function 调用硅基流动生成。</p>
+      <p>这是一个可以实际交互的最小全栈示例：页面在 GitHub Pages，数据保存在 Supabase，AI 回复由 Supabase Edge Function 调用 Google Gemini（免费层）生成。</p>
       <div class="pipeline">
-        <span>Codex 改代码</span><span>→ GitHub</span><span>→ GitHub Pages</span><span>→ Supabase 数据库</span><span>→ 硅基流动 AI</span>
+        <span>Codex 改代码</span><span>→ GitHub</span><span>→ GitHub Pages</span><span>→ Supabase 数据库</span><span>→ Gemini AI</span>
       </div>
     </section>
 
@@ -128,7 +128,7 @@
     </section>
 
     <section class="card">
-      <h2>AI 对话（Supabase Edge Function → 硅基流动）</h2>
+      <h2>AI 对话（Supabase Edge Function → Gemini 免费层）</h2>
       <div class="row" style="margin-top:0">
         <input id="ai-input" placeholder="问 AI 一个问题…" />
         <button id="ai-send">发送</button>
@@ -220,7 +220,9 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          replyBox.textContent = data.error || ('请求失败：HTTP ' + res.status);
+          replyBox.textContent = data.error
+            ? data.error + (data.detail ? '：' + data.detail : '')
+            : ('请求失败：HTTP ' + res.status);
         } else {
           replyBox.textContent = data.reply || '（返回内容为空）';
         }
