@@ -10,25 +10,28 @@
     body {
       margin: 0;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
+      padding: 32px 16px;
+      display: flex;
+      justify-content: center;
       background: radial-gradient(circle at 20% 10%, #1f2a44 0, #0b1020 48%, #05070d 100%);
       color: #e8edf7;
       font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
     }
-    main {
-      width: min(680px, 90vw);
-      padding: 40px;
+    main { width: min(760px, 100%); }
+    .card {
+      padding: 28px;
       border: 1px solid rgba(120, 170, 255, 0.25);
       border-radius: 20px;
       background: rgba(12, 18, 34, 0.78);
       box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      margin-bottom: 20px;
     }
-    h1 { margin: 0 0 12px; font-size: clamp(28px, 5vw, 44px); letter-spacing: 0.04em; }
-    p { margin: 10px 0; color: #a9b8d4; line-height: 1.7; }
+    h1 { margin: 0 0 10px; font-size: clamp(26px, 5vw, 40px); letter-spacing: 0.04em; }
+    h2 { margin: 0 0 14px; font-size: 19px; }
+    p { margin: 8px 0; color: #a9b8d4; line-height: 1.7; }
     .tag {
       display: inline-block;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       padding: 5px 12px;
       border-radius: 999px;
       background: rgba(74, 222, 128, 0.12);
@@ -36,30 +39,204 @@
       color: #86efac;
       font-size: 13px;
     }
-    ul { padding-left: 20px; color: #c8d4ea; line-height: 2; }
-    code {
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #93c5fd;
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 4px;
+      color: #c8d4ea;
+      font-size: 13px;
     }
-    footer { margin-top: 22px; font-size: 13px; color: #6f7f9d; }
+    .pipeline span {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .row { display: flex; gap: 10px; margin-top: 12px; }
+    input, textarea, button { font: inherit; }
+    input, textarea {
+      flex: 1;
+      width: 100%;
+      padding: 12px 14px;
+      color: #e8edf7;
+      background: rgba(5, 10, 22, 0.75);
+      border: 1px solid rgba(120, 170, 255, 0.25);
+      border-radius: 12px;
+      outline: none;
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    input:focus, textarea:focus { border-color: #60a5fa; }
+    button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      background: #3b82f6;
+      color: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover { background: #2563eb; }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    .muted { font-size: 13px; color: #6f7f9d; }
+    .status { font-size: 13px; color: #86efac; margin-top: 10px; }
+    .status.error { color: #fca5a5; }
+    .notes { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+    .notes li {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      line-height: 1.5;
+    }
+    .notes time { display: block; margin-top: 4px; font-size: 12px; color: #6f7f9d; }
+    .reply {
+      margin-top: 12px;
+      padding: 14px;
+      min-height: 48px;
+      border-radius: 12px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      color: #dbeafe;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    footer { font-size: 12px; color: #6f7f9d; text-align: center; margin-top: 8px; }
   </style>
 </head>
 <body>
   <main>
-    <span class="tag">Deployment check · v1.1</span>
-    <h1>Codex 全栈工作流</h1>
-    <p>这个页面已经成功从 GitHub 仓库自动部署到线上。</p>
-    <ul>
-      <li>用 <code>Codex</code> 在 VS Code 里改代码</li>
-      <li>提交并推送到 <code>GitHub</code></li>
-      <li>由 <code>GitHub Pages</code> 在推送后自动发布</li>
-    </ul>
-    <footer>Last build · <span id="build-time"></span></footer>
+    <section class="card">
+      <span class="tag">Supabase · GitHub Pages · v2.0</span>
+      <h1>Codex 全栈工作流</h1>
+      <p>这是一个可以实际交互的最小全栈示例：页面在 GitHub Pages，数据保存在 Supabase，AI 回复由 Supabase Edge Function 调用硅基流动生成。</p>
+      <div class="pipeline">
+        <span>Codex 改代码</span><span>→ GitHub</span><span>→ GitHub Pages</span><span>→ Supabase 数据库</span><span>→ 硅基流动 AI</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>云端留言板（Supabase 数据库）</h2>
+      <textarea id="note-input" maxlength="500" placeholder="写一句话，保存到云端数据库…"></textarea>
+      <div class="row">
+        <button id="note-save">保存到 Supabase</button>
+        <button id="note-refresh" style="background:#334155">刷新</button>
+      </div>
+      <div id="note-status" class="status"></div>
+      <ul id="notes" class="notes"></ul>
+      <p id="notes-empty" class="muted">加载中…</p>
+    </section>
+
+    <section class="card">
+      <h2>AI 对话（Supabase Edge Function → 硅基流动）</h2>
+      <div class="row" style="margin-top:0">
+        <input id="ai-input" placeholder="问 AI 一个问题…" />
+        <button id="ai-send">发送</button>
+      </div>
+      <div id="ai-reply" class="reply">等待提问…</div>
+    </section>
+
+    <footer>Generated with Codex · <span id="build-time"></span></footer>
   </main>
+
   <script>
-    document.getElementById('build-time').textContent = new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' });
+    const SUPABASE_URL = 'https://dusaumrlypcnogyquaho.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Cbz0J-jVDA-00d2NadVrqQ_rp36Uq7R';
+    const headers = {
+      apikey: SUPABASE_KEY,
+      Authorization: 'Bearer ' + SUPABASE_KEY,
+      'Content-Type': 'application/json'
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const noteStatus = $('note-status');
+    const notesList = $('notes');
+    const notesEmpty = $('notes-empty');
+
+    function setStatus(text, isError = false) {
+      noteStatus.textContent = text;
+      noteStatus.className = 'status' + (isError ? ' error' : '');
+    }
+
+    async function loadNotes() {
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/notes?select=id,content,created_at&order=created_at.desc&limit=20', { headers });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        notesList.innerHTML = '';
+        notesEmpty.style.display = data.length ? 'none' : 'block';
+        notesEmpty.textContent = data.length ? '' : '还没有留言，写下第一条吧。';
+        for (const note of data) {
+          const li = document.createElement('li');
+          li.textContent = note.content;
+          const time = document.createElement('time');
+          time.textContent = new Date(note.created_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' });
+          li.appendChild(time);
+          notesList.appendChild(li);
+        }
+      } catch (err) {
+        notesEmpty.style.display = 'block';
+        notesEmpty.textContent = '读取失败：' + err.message;
+      }
+    }
+
+    async function saveNote() {
+      const input = $('note-input');
+      const content = input.value.trim();
+      if (!content) { setStatus('先写点内容再保存。', true); return; }
+      const btn = $('note-save');
+      btn.disabled = true;
+      setStatus('保存中…');
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/notes', {
+          method: 'POST',
+          headers: { ...headers, Prefer: 'return=representation' },
+          body: JSON.stringify({ content })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        input.value = '';
+        setStatus('已保存到 Supabase。');
+        await loadNotes();
+      } catch (err) {
+        setStatus('保存失败：' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function askAI() {
+      const input = $('ai-input');
+      const prompt = input.value.trim();
+      if (!prompt) return;
+      const btn = $('ai-send');
+      const replyBox = $('ai-reply');
+      btn.disabled = true;
+      replyBox.textContent = 'AI 思考中…';
+      try {
+        const res = await fetch(SUPABASE_URL + '/functions/v1/ai', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          replyBox.textContent = data.error || ('请求失败：HTTP ' + res.status);
+        } else {
+          replyBox.textContent = data.reply || '（返回内容为空）';
+        }
+      } catch (err) {
+        replyBox.textContent = '请求失败：' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    $('note-save').addEventListener('click', saveNote);
+    $('note-refresh').addEventListener('click', loadNotes);
+    $('ai-send').addEventListener('click', askAI);
+    $('ai-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') askAI(); });
+    $('build-time').textContent = new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' });
+    loadNotes();
   </script>
 </body>
 </html>
