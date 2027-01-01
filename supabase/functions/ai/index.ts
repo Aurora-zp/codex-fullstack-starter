@@ -4,6 +4,7 @@
 // Secrets (configure with `supabase secrets set`):
 //   SILICONFLOW_API_KEY  - required
 //   SILICONFLOW_MODEL    - optional, defaults to Qwen/Qwen2.5-7B-Instruct
+//   SILICONFLOW_BASE_URL - optional, defaults to https://api.siliconflow.com/v1 (international)
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -40,8 +41,9 @@ Deno.serve(async (req: Request) => {
       );
     }
     const model = Deno.env.get("SILICONFLOW_MODEL") ?? "Qwen/Qwen2.5-7B-Instruct";
+    const baseUrl = (Deno.env.get("SILICONFLOW_BASE_URL") ?? "https://api.siliconflow.com/v1").replace(/\/+$/, "");
 
-    const upstream = await fetch("https://api.siliconflow.cn/v1/chat/completions", {
+    const upstream = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${apiKey}`,
